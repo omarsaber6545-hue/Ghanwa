@@ -80,7 +80,7 @@ export default function App() {
           <SongPage song={selectedSong} onBack={handleBackHome} />
         ) : (
           <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 py-20 text-center">
-            <h1 className="font-serif-ar text-3xl font-bold text-slate-100">
+            <h1 className="text-3xl font-bold text-slate-100">
               الأغنية غير موجودة
             </h1>
             <p className="mt-3 text-base text-slate-400">

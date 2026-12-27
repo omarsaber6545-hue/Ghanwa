@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif-ar: "Amiri", Georgia, serif;
+  --font-lyrics: "Alexandria", "Cairo", system-ui, sans-serif;
   --font-sans-ar: "Cairo", system-ui, -apple-system, sans-serif;
-  --color-night-canvas: #04060d;
-  --color-night-surface: #0b101d;
+  --color-night-canvas: #070709;
+  --color-night-surface: #111218;
   --color-lyric-blue: #6babe9;
   --color-chorus-red: #e4322b;
 }
 
 @layer base {
   html {
-    background-color: #04060d;
+    background-color: #070709;
     color: #f8fafc;
     font-family: var(--font-sans-ar);
     -webkit-font-smoothing: antialiased;
@@ -22,19 +22,13 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: #04060d;
-    background-image:
-      radial-gradient(
-        ellipse 80% 50% at 50% -15%,
-        rgba(30, 58, 108, 0.34) 0%,
-        rgba(12, 20, 42, 0.25) 45%,
-        transparent 75%
-      ),
-      radial-gradient(
-        ellipse 60% 40% at 85% 95%,
-        rgba(22, 38, 72, 0.22) 0%,
-        transparent 65%
-      );
+    background-color: #070709;
+    background-image: radial-gradient(
+      ellipse 75% 45% at 50% -12%,
+      rgba(26, 36, 58, 0.35) 0%,
+      rgba(12, 14, 22, 0.2) 45%,
+      transparent 75%
+    );
     background-attachment: fixed;
   }
 }
@@ -42,10 +36,10 @@
 @keyframes star-twinkle {
   0%,
   100% {
-    opacity: 0.2;
+    opacity: 0.18;
   }
   50% {
-    opacity: 0.85;
+    opacity: 0.78;
   }
 }
 
@@ -61,11 +55,20 @@
   animation: star-twinkle 6.3s ease-in-out 3s infinite;
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .star-twinkle-a,
   .star-twinkle-b,
   .star-twinkle-c {
     animation: none;
-    opacity: 0.45;
+    opacity: 0.4;
   }
 }
