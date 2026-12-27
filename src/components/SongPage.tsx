@@ -59,7 +59,7 @@ export function SongPage({ song, onBack }: SongPageProps) {
             {song.englishTitle}
           </p>
         )}
-        <p className="mt-2.5 text-lg text-slate-300" dir="ltr">
+        <p className="mt-2.5 text-lg text-slate-300" dir="auto">
           {song.artist}
         </p>
 
