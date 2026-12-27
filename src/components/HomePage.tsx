@@ -28,9 +28,14 @@ interface ArtistFilter {
 
 const ARTIST_FILTERS: ArtistFilter[] = [
   { id: 'all', label: 'الكل', matchers: [] },
+  { id: 'mousv', label: 'موسى سام', matchers: ['موسى سام', 'mousv'] },
+  { id: 'marwan-pablo', label: 'مروان بابلو', matchers: ['مروان بابلو', 'marwan pablo'] },
   { id: 'lege-cy', label: 'ليجي-سي', matchers: ['ليجي-سي', 'lege-cy'] },
   { id: 'wegz', label: 'ويجز', matchers: ['ويجز', 'wegz'] },
-  { id: 'marwan-pablo', label: 'مروان بابلو', matchers: ['مروان بابلو', 'marwan pablo'] },
+  { id: 'marwan-moussa', label: 'مروان موسى', matchers: ['مروان موسى', 'marwan moussa'] },
+  { id: 'afroto', label: 'عفروتو', matchers: ['عفروتو', 'afroto'] },
+  { id: 'ziad-zaza', label: 'زياد ظاظا', matchers: ['زياد ظاظا', 'ziad zaza'] },
+  { id: 'tul8te', label: 'تووليت', matchers: ['تووليت', 'tul8te'] },
   { id: 'amr-diab', label: 'عمرو دياب', matchers: ['عمرو دياب', 'amr diab'] },
   { id: 'ahmed-saad', label: 'أحمد سعد', matchers: ['أحمد سعد', 'ahmed saad'] },
 ];
