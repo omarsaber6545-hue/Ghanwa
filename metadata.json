@@ -1,0 +1,6 @@
+{
+  "name": "Ghanwa",
+  "description": "موقع عربي للبحث عن كلمات الأغاني وعرضها بتصميم ليلي أنيق.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
