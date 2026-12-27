@@ -15,24 +15,30 @@ const FONT_SCALES = [
   'text-3xl leading-[2.25] sm:text-4xl sm:leading-[2.3] md:text-[2.55rem]',
 ] as const;
 
+function matchesAnyChorus(text: string, normalizedChoruses: string[]): boolean {
+  if (normalizedChoruses.length === 0) {
+    return false;
+  }
+  const normalizedLine = normalizeArabic(text);
+  return normalizedChoruses.some((chorus) => normalizedLine.includes(chorus));
+}
+
 function resolveLine(
   entry: string | LyricLine,
-  normalizedChorus: string,
+  normalizedChoruses: string[],
 ): { text: string; isChorus: boolean } {
   if (typeof entry === 'string') {
-    const isChorus =
-      normalizedChorus.length > 0 &&
-      normalizeArabic(entry) === normalizedChorus;
-    return { text: entry, isChorus };
+    return {
+      text: entry,
+      isChorus: matchesAnyChorus(entry, normalizedChoruses),
+    };
   }
-
-  const matchesChorus =
-    normalizedChorus.length > 0 &&
-    normalizeArabic(entry.text) === normalizedChorus;
 
   return {
     text: entry.text,
-    isChorus: Boolean(entry.isChorus || matchesChorus),
+    isChorus: Boolean(
+      entry.isChorus || matchesAnyChorus(entry.text, normalizedChoruses),
+    ),
   };
 }
 
@@ -40,9 +46,15 @@ export function SongPage({ song, onBack }: SongPageProps) {
   const [fontScaleIndex, setFontScaleIndex] = useState(1);
   const [copied, setCopied] = useState(false);
 
-  const normalizedChorus = song.chorusLine
-    ? normalizeArabic(song.chorusLine)
-    : '';
+  const normalizedChoruses = (
+    Array.isArray(song.chorusLine)
+      ? song.chorusLine
+      : song.chorusLine
+        ? [song.chorusLine]
+        : []
+  )
+    .map((line) => normalizeArabic(line))
+    .filter((line) => line.length > 0);
 
   const handleCopyLyrics = async () => {
     const plainLyrics = song.lyrics
@@ -238,7 +250,10 @@ export function SongPage({ song, onBack }: SongPageProps) {
               className={`space-y-3.5 font-serif-ar transition-all duration-150 ${FONT_SCALES[fontScaleIndex]}`}
             >
               {song.lyrics.map((entry, index) => {
-                const { text, isChorus } = resolveLine(entry, normalizedChorus);
+                const { text, isChorus } = resolveLine(
+                  entry,
+                  normalizedChoruses,
+                );
 
                 if (text.trim().length === 0) {
                   return <div key={index} className="h-7" aria-hidden="true" />;
