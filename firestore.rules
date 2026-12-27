@@ -1,0 +1,270 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // Master Gate relational parent checks
+    function hasValidUserLibrary(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId))
+        && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+    }
+
+    function hasValidPlaylistParent(userId, playlistId) {
+      return hasValidUserLibrary(userId)
+        && exists(/databases/$(database)/documents/users/$(userId)/playlists/$(playlistId))
+        && get(/databases/$(database)/documents/users/$(userId)/playlists/$(playlistId)).data.ownerId == request.auth.uid;
+    }
+
+    // Validation Blueprints (matched verbatim to firebase-blueprint.json)
+    function isValidUserLibrary(data, userId) {
+      return data.keys().hasAll(['ownerId', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.displayName is string
+        && data.displayName.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFavoriteSong(data, userId, songId) {
+      return data.keys().hasAll(['songId', 'ownerId', 'position', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['songId', 'ownerId', 'position', 'createdAt', 'updatedAt'])
+        && isValidId(data.songId)
+        && data.songId == songId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.position is int
+        && data.position >= 0
+        && data.position <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPlaylist(data, userId) {
+      return data.keys().hasAll(['ownerId', 'name', 'description', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'description', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 80
+        && data.description is string
+        && data.description.size() <= 240
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPlaylistTrack(data, userId, playlistId, songId) {
+      return data.keys().hasAll(['songId', 'playlistId', 'ownerId', 'position', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['songId', 'playlistId', 'ownerId', 'position', 'createdAt', 'updatedAt'])
+        && isValidId(data.songId)
+        && data.songId == songId
+        && isValidId(data.playlistId)
+        && data.playlistId == playlistId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.position is int
+        && data.position >= 0
+        && data.position <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 1. User library root anchor (strictly private, no PII)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserLibrary(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserLibrary(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+        );
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      // 2. Favorite songs subcollection
+      match /favorites/{songId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(songId)
+          && existing().ownerId == request.auth.uid
+          && hasValidUserLibrary(userId);
+
+        allow list: if isOwner(userId)
+          && isValidId(userId)
+          && existing().ownerId == request.auth.uid
+          && hasValidUserLibrary(userId);
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(songId)
+          && isValidFavoriteSong(incoming(), userId, songId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasValidUserLibrary(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(songId)
+          && isValidFavoriteSong(incoming(), userId, songId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().songId == existing().songId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['position', 'updatedAt'])
+          )
+          && hasValidUserLibrary(userId);
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(songId)
+          && existing().ownerId == request.auth.uid
+          && hasValidUserLibrary(userId);
+      }
+
+      // 3. Custom playlists subcollection
+      match /playlists/{playlistId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(playlistId)
+          && existing().ownerId == request.auth.uid
+          && hasValidUserLibrary(userId);
+
+        allow list: if isOwner(userId)
+          && isValidId(userId)
+          && existing().ownerId == request.auth.uid
+          && hasValidUserLibrary(userId);
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(playlistId)
+          && isValidUserPlaylist(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasValidUserLibrary(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(playlistId)
+          && isValidUserPlaylist(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['description', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'updatedAt'])
+          )
+          && hasValidUserLibrary(userId);
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(playlistId)
+          && existing().ownerId == request.auth.uid
+          && hasValidUserLibrary(userId);
+
+        // 4. Tracks subcollection inside a custom playlist
+        match /tracks/{songId} {
+          allow get: if isOwner(userId)
+            && isValidId(userId)
+            && isValidId(playlistId)
+            && isValidId(songId)
+            && existing().ownerId == request.auth.uid
+            && existing().playlistId == playlistId
+            && hasValidPlaylistParent(userId, playlistId);
+
+          allow list: if isOwner(userId)
+            && isValidId(userId)
+            && isValidId(playlistId)
+            && existing().ownerId == request.auth.uid
+            && hasValidPlaylistParent(userId, playlistId);
+
+          allow create: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(playlistId)
+            && isValidId(songId)
+            && isValidPlaylistTrack(incoming(), userId, playlistId, songId)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time
+            && hasValidPlaylistParent(userId, playlistId);
+
+          allow update: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(playlistId)
+            && isValidId(songId)
+            && isValidPlaylistTrack(incoming(), userId, playlistId, songId)
+            && incoming().ownerId == existing().ownerId
+            && incoming().songId == existing().songId
+            && incoming().playlistId == existing().playlistId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && (
+              incoming().diff(existing()).affectedKeys().hasOnly(['position', 'updatedAt'])
+            )
+            && hasValidPlaylistParent(userId, playlistId);
+
+          allow delete: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(playlistId)
+            && isValidId(songId)
+            && existing().ownerId == request.auth.uid
+            && existing().playlistId == playlistId
+            && hasValidPlaylistParent(userId, playlistId);
+        }
+      }
+    }
+  }
+}
