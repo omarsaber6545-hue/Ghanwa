@@ -2,17 +2,17 @@
 
 @theme {
   --font-serif-ar: "Amiri", Georgia, serif;
-  --font-sans-ar: "Tajawal", system-ui, -apple-system, sans-serif;
-  --color-night-canvas: #050811;
-  --color-night-surface: #0c1322;
+  --font-sans-ar: "Cairo", system-ui, -apple-system, sans-serif;
+  --color-night-canvas: #04060d;
+  --color-night-surface: #0b101d;
   --color-lyric-blue: #6babe9;
   --color-chorus-red: #e4322b;
 }
 
 @layer base {
   html {
-    background-color: #050811;
-    color: #f1f5f9;
+    background-color: #04060d;
+    color: #f8fafc;
     font-family: var(--font-sans-ar);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -22,13 +22,19 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: #050811;
-    background-image: radial-gradient(
-      ellipse 85% 55% at 50% -10%,
-      rgba(20, 34, 64, 0.72) 0%,
-      rgba(9, 15, 30, 0.45) 48%,
-      #050811 100%
-    );
+    background-color: #04060d;
+    background-image:
+      radial-gradient(
+        ellipse 80% 50% at 50% -15%,
+        rgba(30, 58, 108, 0.34) 0%,
+        rgba(12, 20, 42, 0.25) 45%,
+        transparent 75%
+      ),
+      radial-gradient(
+        ellipse 60% 40% at 85% 95%,
+        rgba(22, 38, 72, 0.22) 0%,
+        transparent 65%
+      );
     background-attachment: fixed;
   }
 }
@@ -36,7 +42,7 @@
 @keyframes star-twinkle {
   0%,
   100% {
-    opacity: 0.25;
+    opacity: 0.2;
   }
   50% {
     opacity: 0.85;
@@ -48,11 +54,11 @@
 }
 
 .star-twinkle-b {
-  animation: star-twinkle 7.2s ease-in-out 1.8s infinite;
+  animation: star-twinkle 7.4s ease-in-out 1.6s infinite;
 }
 
 .star-twinkle-c {
-  animation: star-twinkle 6.4s ease-in-out 3.1s infinite;
+  animation: star-twinkle 6.3s ease-in-out 3s infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
