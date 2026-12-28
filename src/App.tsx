@@ -3,7 +3,13 @@ import { ArrowRight } from 'lucide-react';
 import { songs } from './data/songs';
 import { HomePage } from './components/HomePage';
 import { SongPage } from './components/SongPage';
-import { StarryBackground } from './components/StarryBackground';
+import { ThemeBackdrop } from './components/ThemeBackdrop';
+import {
+  loadSavedTheme,
+  saveTheme,
+  THEMES,
+  type ThemeId,
+} from './theme/themes';
 
 function parseSongIdFromHash(): string | null {
   const hash = window.location.hash;
@@ -28,6 +34,20 @@ export default function App() {
     parseSongIdFromHash(),
   );
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeTheme, setActiveTheme] = useState<ThemeId>(() =>
+    loadSavedTheme(),
+  );
+
+  const theme = THEMES[activeTheme];
+
+  useEffect(() => {
+    saveTheme(activeTheme);
+    document.documentElement.style.backgroundColor = theme.bodyBg;
+    document.body.style.backgroundColor = theme.bodyBg;
+    document.documentElement.style.colorScheme = theme.isLight
+      ? 'light'
+      : 'dark';
+  }, [activeTheme, theme]);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -64,9 +84,9 @@ export default function App() {
   return (
     <div
       dir="rtl"
-      className="relative flex min-h-screen flex-col text-slate-100"
+      className={`relative flex min-h-screen flex-col transition-colors duration-200 ${theme.canvasClass}`}
     >
-      <StarryBackground />
+      <ThemeBackdrop themeId={activeTheme} />
 
       <div className="relative z-10 flex min-h-screen flex-1 flex-col">
         {selectedSongId === null ? (
@@ -75,21 +95,28 @@ export default function App() {
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             onSelectSong={handleSelectSong}
+            activeTheme={activeTheme}
+            onSelectTheme={setActiveTheme}
           />
         ) : selectedSong ? (
-          <SongPage song={selectedSong} onBack={handleBackHome} />
+          <SongPage
+            song={selectedSong}
+            onBack={handleBackHome}
+            activeTheme={activeTheme}
+            onSelectTheme={setActiveTheme}
+          />
         ) : (
           <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 py-20 text-center">
-            <h1 className="text-3xl font-bold text-slate-100">
+            <h1 className={`text-3xl font-bold ${theme.textPrimary}`}>
               الأغنية غير موجودة
             </h1>
-            <p className="mt-3 text-base text-slate-400">
+            <p className={`mt-3 text-base ${theme.textMuted}`}>
               لم نتمكن من العثور على هذه الأغنية في القائمة الحالية.
             </p>
             <button
               type="button"
               onClick={handleBackHome}
-              className="mt-8 inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#6BABE9]/35 bg-[#6BABE9]/10 px-6 py-2.5 text-sm font-medium whitespace-nowrap text-[#6BABE9] transition-colors duration-150 hover:bg-[#6BABE9]/20 focus-visible:ring-2 focus-visible:ring-[#6BABE9] focus-visible:outline-none"
+              className={`mt-8 inline-flex min-h-[44px] items-center gap-2 rounded-lg px-6 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none ${theme.primaryButton}`}
             >
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>العودة إلى الرئيسية</span>
@@ -98,7 +125,9 @@ export default function App() {
         )}
 
         <footer className="mt-auto py-8 text-center">
-          <span className="text-xs tracking-wide text-white">dark</span>
+          <span className={`text-xs tracking-wide ${theme.footerTextClass}`}>
+            dark
+          </span>
         </footer>
       </div>
     </div>

@@ -3,6 +3,7 @@
 @theme {
   --font-lyrics: "Alexandria", "Cairo", system-ui, sans-serif;
   --font-sans-ar: "Cairo", system-ui, -apple-system, sans-serif;
+  --font-serif-ar: "Amiri", Georgia, serif;
   --color-night-canvas: #070709;
   --color-night-surface: #111218;
   --color-lyric-blue: #6babe9;
@@ -11,25 +12,17 @@
 
 @layer base {
   html {
-    background-color: #070709;
+    background-color: #09090b;
     color: #f8fafc;
     font-family: var(--font-sans-ar);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    color-scheme: dark;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: #070709;
-    background-image: radial-gradient(
-      ellipse 75% 45% at 50% -12%,
-      rgba(26, 36, 58, 0.35) 0%,
-      rgba(12, 14, 22, 0.2) 45%,
-      transparent 75%
-    );
-    background-attachment: fixed;
+    transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
@@ -62,6 +55,16 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.vinyl-grooves {
+  background: repeating-radial-gradient(
+    circle at center,
+    #18181b 0px,
+    #18181b 2px,
+    #0e0e11 2px,
+    #0e0e11 5px
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {
