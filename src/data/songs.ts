@@ -24,6 +24,10 @@ import { songsPart6 } from './chunks/part6';
 import { songsPart7 } from './chunks/part7';
 import { songsPart8 } from './chunks/part8';
 import { songsPart9 } from './chunks/part9';
+import { songsPart10 } from './chunks/part10';
+import { songsPart11 } from './chunks/part11';
+import { songsPart12 } from './chunks/part12';
+import { songsPart13 } from './chunks/part13';
 
 export const songs: Song[] = [
   ...songsPart1,
@@ -35,4 +39,8 @@ export const songs: Song[] = [
   ...songsPart7,
   ...songsPart8,
   ...songsPart9,
+  ...songsPart10,
+  ...songsPart11,
+  ...songsPart12,
+  ...songsPart13,
 ];
