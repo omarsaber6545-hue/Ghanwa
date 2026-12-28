@@ -114,10 +114,15 @@ export function HomePage({
   const inputRef = useRef<HTMLInputElement>(null);
   const [activeArtist, setActiveArtist] = useState('all');
   const [spotlightIndex, setSpotlightIndex] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(60);
 
   const trimmedQuery = searchQuery.trim();
   const hasSearchQuery = trimmedQuery.length > 0;
   const isLibraryEmpty = songs.length === 0;
+
+  useEffect(() => {
+    setVisibleCount(60);
+  }, [searchQuery, activeArtist]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -439,7 +444,7 @@ export function HomePage({
               </div>
 
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 sm:gap-5 xl:grid-cols-5">
-                {filteredSongs.map((song) => (
+                {filteredSongs.slice(0, visibleCount).map((song) => (
                   <button
                     key={song.id}
                     type="button"
@@ -470,6 +475,18 @@ export function HomePage({
                   </button>
                 ))}
               </div>
+
+              {filteredSongs.length > visibleCount && (
+                <div className="mt-10 flex flex-col items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + 60)}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/[0.14] bg-[#14151c] px-8 py-2.5 text-sm font-bold text-white transition-colors duration-150 hover:border-white/30 hover:bg-[#1d1f2a] focus-visible:ring-2 focus-visible:ring-[#6BABE9] focus-visible:outline-none"
+                  >
+                    عرض المزيد ({filteredSongs.length - visibleCount} أغنية متبقية)
+                  </button>
+                </div>
+              )}
             </>
           )}
         </section>
